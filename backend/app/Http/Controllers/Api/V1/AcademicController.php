@@ -15,6 +15,7 @@ use App\Models\Topic;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AcademicController extends Controller
 {
@@ -96,14 +97,20 @@ class AcademicController extends Controller
 
     public function storeSubject(Request $request): JsonResponse
     {
+        $institutionId = $this->resolveInstitutionId($request);
         $v = $request->validate([
             'course_id' => ['nullable', 'integer', 'exists:courses,id'],
             'name' => ['required', 'string', 'max:150'],
-            'code' => ['required', 'string', 'max:50'],
+            'code' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('subjects', 'code')->where('institution_id', $institutionId),
+            ],
             'description' => ['nullable', 'string'],
         ]);
-        $item = Subject::create(['institution_id' => $this->resolveInstitutionId($request), ...$v]);
-        return $this->success($item, 'Subject created.', 201);
+        $item = Subject::create(['institution_id' => $institutionId, ...$v]);
+        return $this->success($item->load('course:id,name'), 'Subject created.', 201);
     }
 
     public function storeChapter(Request $request): JsonResponse

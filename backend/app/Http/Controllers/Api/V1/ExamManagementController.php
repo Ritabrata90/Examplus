@@ -30,6 +30,9 @@ class ExamManagementController extends Controller
         if ($request->filled('category')) {
             $query->where('category', $request->input('category'));
         }
+        if ($request->filled('subject_id')) {
+            $query->where('subject_id', $request->integer('subject_id'));
+        }
         if ($request->filled('search')) {
             $s = $request->input('search');
             $query->where(fn ($q) => $q->where('title', 'like', "%{$s}%")->orWhere('code', 'like', "%{$s}%"));
